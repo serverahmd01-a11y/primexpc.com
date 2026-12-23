@@ -178,7 +178,7 @@ export default function AdminProducts() {
         <select value={conditionFilter} onChange={(e) => setConditionFilter(e.target.value as 'all' | 'new' | 'refurbished')} className="h-10 rounded-lg border border-border bg-input px-3 text-sm text-foreground outline-none">
           <option value="all">All Condition</option>
           <option value="new">New</option>
-          <option value="refurbished">Refurbished</option>
+          <option value="refurbished">Used</option>
         </select>
       </div>
 
@@ -194,7 +194,7 @@ export default function AdminProducts() {
               <div className="min-w-0 flex-1">
                 <div className="truncate font-bold">{p.name}</div>
                 <div className="text-xs text-muted-foreground">{p.category}{p.subCategory ? ` · ${p.subCategory}` : ''} · Stock: {p.stock}</div>
-                <div className="text-xs mt-1"><span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${p.condition === 'refurbished' ? 'bg-amber-500/20 text-amber-600' : 'bg-primary/15 text-primary'}`}>{p.condition === 'refurbished' ? 'Refurbished' : 'New'}</span></div>
+                <div className="text-xs mt-1"><span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${p.condition === 'refurbished' ? 'bg-amber-500/20 text-amber-600' : 'bg-primary/15 text-primary'}`}>{p.condition === 'refurbished' ? 'Used' : 'New'}</span></div>
                 <div className="mt-1 flex items-baseline gap-2">
                   {p.salePrice && p.salePrice > 0 ? (
                     <><span className="font-display font-black text-primary">{formatINR(p.salePrice)}</span><span className="font-display font-black text-destructive line-through text-xs">{formatINR(p.price)}</span></>
@@ -234,7 +234,7 @@ export default function AdminProducts() {
                 <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Condition</label>
                 <div className="mt-1 flex gap-2">
                   <button type="button" onClick={() => { setProductCondition('new'); setCat(''); setSubCat(''); }} className={`flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-wider transition ${productCondition === 'new' ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground'}`}><Zap className="h-3.5 w-3.5 inline -mt-0.5" /> New</button>
-                  <button type="button" onClick={() => { setProductCondition('refurbished'); setCat(''); setSubCat(''); }} className={`flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-wider transition ${productCondition === 'refurbished' ? 'bg-amber-500 text-white' : 'border border-border text-muted-foreground'}`}><RefreshCw className="h-3.5 w-3.5 inline -mt-0.5" /> Refurbished</button>
+                  <button type="button" onClick={() => { setProductCondition('refurbished'); setCat(''); setSubCat(''); }} className={`flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-wider transition ${productCondition === 'refurbished' ? 'bg-amber-500 text-white' : 'border border-border text-muted-foreground'}`}><RefreshCw className="h-3.5 w-3.5 inline -mt-0.5" /> Used</button>
                 </div>
               </div>
               <div>

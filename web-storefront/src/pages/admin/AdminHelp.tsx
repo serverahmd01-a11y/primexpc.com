@@ -127,7 +127,7 @@ export default function AdminHelp() {
         <StepBlock
           num={1}
           title="Add a new product"
-          desc="Go to Products page, click 'Add Product'. Fill name, description, price, sale price, stock, category, condition (new/refurbished), GST rate, specifications, and upload up to 3 images."
+          desc="Go to Products page, click 'Add Product'. Fill name, description, price, sale price, stock, category, condition (new/used), GST rate, specifications, and upload up to 3 images."
           link="/admin/products"
           linkLabel="Manage Products →"
         />

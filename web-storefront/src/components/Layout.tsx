@@ -231,7 +231,7 @@ export default function Layout() {
                     ? c === 'new' ? 'bg-primary text-primary-foreground shadow-[var(--shadow-glow)]' : 'bg-amber-500 text-white shadow-[var(--shadow-glow)]'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}>
-                {c === 'new' ? <><Zap className="h-3.5 w-3.5 sm:h-4 sm:w-4 inline -mt-0.5" /> New</> : <><RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 inline -mt-0.5" /> Refurbished</>}
+                {c === 'new' ? <><Zap className="h-3.5 w-3.5 sm:h-4 sm:w-4 inline -mt-0.5" /> New</> : <><RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 inline -mt-0.5" /> Used</>}
               </button>
             ))}
           </div>

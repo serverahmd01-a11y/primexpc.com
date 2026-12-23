@@ -67,7 +67,7 @@ export default function AllCategories() {
           <p className="mt-1 text-sm text-muted-foreground">{mainCats.length} main · {categories.length - mainCats.length} sub · {products.length} products</p>
           <div className="mt-3 flex gap-2 sm:gap-4">
             <button onClick={() => { setCondition('new'); localStorage.setItem('primex_condition', 'new'); }} className={`flex-1 rounded-full px-3 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition ${condition === 'new' ? 'bg-primary text-primary-foreground shadow-[var(--shadow-glow)]' : 'border border-border text-muted-foreground hover:border-primary'}`}><Zap className="h-4 w-4 inline -mt-0.5" /> New</button>
-            <button onClick={() => { setCondition('refurbished'); localStorage.setItem('primex_condition', 'refurbished'); }} className={`flex-1 rounded-full px-3 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition ${condition === 'refurbished' ? 'bg-amber-500 text-white shadow-[var(--shadow-glow)]' : 'border border-border text-muted-foreground hover:border-primary'}`}><RefreshCw className="h-4 w-4 inline -mt-0.5" /> Refurbished</button>
+            <button onClick={() => { setCondition('refurbished'); localStorage.setItem('primex_condition', 'refurbished'); }} className={`flex-1 rounded-full px-3 sm:px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition ${condition === 'refurbished' ? 'bg-amber-500 text-white shadow-[var(--shadow-glow)]' : 'border border-border text-muted-foreground hover:border-primary'}`}><RefreshCw className="h-4 w-4 inline -mt-0.5" /> Used</button>
           </div>
         </div>
       </div>

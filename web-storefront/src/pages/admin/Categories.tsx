@@ -96,7 +96,7 @@ export default function AdminCategories() {
   };
 
   const seed = async (condition: string) => {
-    try { await api.post(`/admin/categories/seed?condition=${condition}`); await load(activeCond); setMsg(`${condition} categories seeded!`); setMsgType('success'); }
+    try { await api.post(`/admin/categories/seed?condition=${condition}`); await load(activeCond); setMsg(`${condition === 'refurbished' ? 'used' : condition} categories seeded!`); setMsgType('success'); }
     catch { setMsg('Failed'); setMsgType('error'); }
   };
 
@@ -110,7 +110,7 @@ export default function AdminCategories() {
           <p className="text-sm text-muted-foreground mt-1">{mainCats.length} main · {categories.length - mainCats.length} sub · {products.filter((p) => p.condition === activeCond).length} {activeCond} products</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => seed(activeCond)} className="text-xs text-muted-foreground hover:text-primary underline">Seed {activeCond === 'new' ? 'New' : 'Refurbished'} Categories</button>
+          <button onClick={() => seed(activeCond)} className="text-xs text-muted-foreground hover:text-primary underline">Seed {activeCond === 'new' ? 'New' : 'Used'} Categories</button>
           <button onClick={openNew} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground"><Plus className="h-3.5 w-3.5" /> Add</button>
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function AdminCategories() {
           <Zap className="h-3.5 w-3.5 inline -mt-0.5" /> New
         </button>
         <button onClick={() => { setActiveCond('refurbished'); setExpanded({}); }} className={`rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition ${activeCond === 'refurbished' ? 'bg-amber-500 text-white shadow-[var(--shadow-glow)]' : 'border border-border text-muted-foreground hover:border-primary'}`}>
-          <RefreshCw className="h-3.5 w-3.5 inline -mt-0.5" /> Refurbished
+          <RefreshCw className="h-3.5 w-3.5 inline -mt-0.5" /> Used
         </button>
       </div>
 
@@ -144,7 +144,7 @@ export default function AdminCategories() {
                 <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Condition</label>
                 <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-border bg-input px-3 text-sm outline-none focus:border-primary">
                   <option value="new">New Only</option>
-                  <option value="refurbished">Refurbished Only</option>
+                  <option value="refurbished">Used Only</option>
                 </select>
               </div>
               <div>
@@ -222,7 +222,7 @@ export default function AdminCategories() {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${cat.condition === 'refurbished' ? 'bg-amber-500/20 text-amber-600' : 'bg-primary/15 text-primary'}`}>
-                        {cat.condition === 'refurbished' ? 'Refurb' : 'New'}
+                        {cat.condition === 'refurbished' ? 'Used' : 'New'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -253,7 +253,7 @@ export default function AdminCategories() {
                     </td>
                     <td className="px-4 py-2.5 text-center">
                       <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${sub.condition === 'refurbished' ? 'bg-amber-500/20 text-amber-600' : 'bg-primary/15 text-primary'}`}>
-                        {sub.condition === 'refurbished' ? 'Refurb' : 'New'}
+                        {sub.condition === 'refurbished' ? 'Used' : 'New'}
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-center">
