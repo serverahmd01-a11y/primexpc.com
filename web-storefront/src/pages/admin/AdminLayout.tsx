@@ -3,7 +3,7 @@ import { useAuth } from '@/lib/auth';
 import {
   LayoutDashboard, Package, ClipboardList, Users, LogOut, ShoppingBag, Settings, Percent, Tag,
   Menu, X, FileText, Coins, PackagePlus, FileSpreadsheet, ScrollText, HelpCircle, Boxes,
-  BarChart3, ChevronDown, ImageUp,
+  BarChart3, ChevronDown, ImageUp, Sparkles,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -54,6 +54,7 @@ const GROUPS: NavGroup[] = [
     label: 'System', icon: Settings,
     items: [
       { path: '/admin/settings', label: 'Settings', icon: Settings },
+      { path: '/admin/festivals', label: 'Festival Effects', icon: Sparkles },
       { path: '/admin/bots', label: 'Bots', icon: Coins },
       { path: '/admin/logs', label: 'Logs', icon: ScrollText },
       { path: '/admin/uploads', label: 'Uploads Check', icon: ImageUp },

@@ -5,7 +5,8 @@ import * as BSON from "bson";
 import { protectRoute, adminOnly } from "../middleware/auth.middleware.js";
 import { getSettings, updateSettings, getPublicKey, uploadBanners, deleteBanner } from "../controllers/setting.controller.js";
 import { sendTestEmail, sendEmail } from "../config/email.js";
-import { getSetting } from "../models/setting.model.js";
+import { getSetting, setSetting } from "../models/setting.model.js";
+import { defaultFestivals, festivalSettings, storefrontEffect } from "../utils/festivals.js";
 import { upload } from "../middleware/multer.middleware.js";
 import { logger, istDateString } from "../utils/logger.js";
 
@@ -86,6 +87,25 @@ router.get("/backup-mongo", protectRoute, adminOnly, async (req, res) => {
 });
 
 router.get("/public-key", getPublicKey);
+async function readFestivals() {
+  const raw = await getSetting("festival_effects", JSON.stringify(defaultFestivals));
+  const config = festivalSettings(JSON.parse(raw));
+  if (!config) throw new Error("Invalid festival settings");
+  return config;
+}
+
+router.get("/public/festivals", async (req, res) => {
+  res.set("Cache-Control", "no-store").json(storefrontEffect(await readFestivals()));
+});
+router.get("/festivals", protectRoute, adminOnly, async (req, res) => {
+  res.set("Cache-Control", "no-store").json(await readFestivals());
+});
+router.put("/festivals", protectRoute, adminOnly, async (req, res) => {
+  const config = festivalSettings(req.body);
+  if (!config) return res.status(400).json({ error: "Invalid festival settings" });
+  await setSetting("festival_effects", JSON.stringify(config));
+  res.json(config);
+});
 router.get("/", protectRoute, adminOnly, getSettings);
 router.put("/", protectRoute, adminOnly, updateSettings);
 router.post("/banners", protectRoute, adminOnly, upload.array("banners", 6), uploadBanners);

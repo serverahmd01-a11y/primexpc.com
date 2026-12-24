@@ -8,6 +8,7 @@ export default defineConfig({
     alias: { '@': '/src' },
   },
   server: {
+    fs: { allow: ['.', '../backend/src/festival-calendar'] },
     allowedHosts: ['primexpc.com', 'www.primexpc.com', 'localhost'],
   },
   preview: {

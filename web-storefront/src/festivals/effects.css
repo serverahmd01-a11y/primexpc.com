@@ -1,0 +1,177 @@
+.fx {
+  position: relative;
+  background: #101510;
+  color: #fff;
+}
+.fx-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 44;
+  contain: strict;
+}
+.fx-greeting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 5px 38px;
+  min-height: 38px;
+  font:
+    bold 13px/1.35 system-ui,
+    sans-serif;
+  color: var(--fx);
+  background: linear-gradient(90deg, #121517, #202322, #121517);
+}
+.fx-greeting > svg {
+  width: 21px;
+  fill: currentColor;
+}
+.fx-greeting button {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.fx-greeting button:hover {
+  background: #ffffff1c;
+}
+.fx-preview {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+}
+.fx-preview .fx-greeting {
+  box-shadow: 0 5px 14px #0005;
+}
+.fx-flake {
+  position: absolute;
+  top: -5vh;
+  fill: currentColor;
+  animation: fx-drift linear infinite;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.fx-rise {
+  animation-direction: reverse;
+}
+.fx-wire {
+  display: flex;
+  justify-content: space-around;
+  position: absolute;
+  inset: 0 0 auto;
+}
+.fx-wire i {
+  width: 5px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 5px;
+  box-shadow: 0 0 8px currentColor;
+  animation: fx-glow 2.6s ease-in-out infinite alternate;
+}
+.fx-burst {
+  position: absolute;
+  width: clamp(68px, 11vw, 175px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    currentColor 0deg 2deg,
+    transparent 2deg 18deg
+  );
+  mask: radial-gradient(transparent 36%, #000 55%, transparent 69%);
+  animation: fx-pop 5.4s ease-out infinite;
+}
+@keyframes fx-drift {
+  0% {
+    transform: translate(-50%, 0) rotate(-18deg);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 0.72;
+  }
+  48% {
+    transform: translate(calc(-50% + 16px), 52vh) rotate(13deg);
+  }
+  100% {
+    transform: translate(-50%, 110vh) rotate(-16deg);
+    opacity: 0;
+  }
+}
+@keyframes fx-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fx-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  5% {
+    opacity: 0.9;
+  }
+  29%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.fx-paused .fx-sky * {
+  animation-play-state: paused;
+}
+@media (max-width: 680px) {
+  .fx[data-intensity='light'] .fx-flake:nth-of-type(n + 10),
+  .fx-flake:nth-of-type(n + 17),
+  .fx-wire i:nth-child(even) {
+    display: none;
+  }
+  .fx-flake {
+    max-width: 18px;
+    filter: none;
+  }
+  .fx-greeting {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-sky {
+    display: none;
+  }
+  .fx-sky * {
+    animation: none;
+  }
+}
+.festival-scene {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: min(94vw, 780px, 137vh);
+  height: auto;
+  filter: drop-shadow(0 5px 5px #0007);
+}
+.fx-greeting .festival-replay {
+  position: static;
+  display: inline-flex;
+  gap: 6px;
+  border-radius: 30px;
+  border: 1px solid #ffffff40;
+  width: auto;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-greeting .festival-replay {
+    display: none;
+  }
+}

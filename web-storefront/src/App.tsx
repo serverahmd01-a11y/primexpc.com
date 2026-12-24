@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { CartProvider } from '@/lib/cart';
 import { CartDrawer } from '@/components/CartDrawer';
@@ -44,6 +44,8 @@ import AdminStock from '@/pages/admin/Stock';
 import AdminBots from '@/pages/admin/Bots';
 import AdminReports from '@/pages/admin/Reports';
 import { pageView } from '@/lib/analytics';
+
+const Festivals = lazy(() => import('@/festivals/FestivalPanel'));
 
 function AdminGuard({ children }: { children: React.ReactNode }) {
   const { user, loading, isStaff } = useAuth();
@@ -92,6 +94,7 @@ function AppRoutes() {
         <Route path="customers" element={<AdminOnly><AdminCustomers /></AdminOnly>} />
         <Route path="customers/:customerId" element={<AdminOnly><AdminCustomerDetail /></AdminOnly>} />
         <Route path="settings" element={<AdminOnly><AdminSettings /></AdminOnly>} />
+        <Route path="festivals" element={<AdminOnly><Suspense fallback={null}><Festivals /></Suspense></AdminOnly>} />
         <Route path="gst" element={<AdminOnly><AdminGst /></AdminOnly>} />
         <Route path="categories" element={<AdminOnly><AdminCategories /></AdminOnly>} />
         <Route path="pages" element={<AdminOnly><AdminPages /></AdminOnly>} />

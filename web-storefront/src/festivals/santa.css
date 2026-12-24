@@ -1,0 +1,193 @@
+.santa-flight {
+  position: absolute;
+  width: clamp(285px, 50vw, 600px);
+  max-width: 90vw;
+  left: 50%;
+  top: 24%;
+  animation: px-flight 11s both;
+  filter: drop-shadow(0 6px 5px #0005);
+}
+.santa-bob {
+  animation: px-bob 2s ease-in-out infinite alternate;
+}
+.santa-bob svg {
+  width: 100%;
+  overflow: visible;
+}
+.santa-bob i {
+  position: absolute;
+  left: 6%;
+  height: 6px;
+  aspect-ratio: 1;
+  background: #fff4ad;
+  box-shadow: 0 0 9px 2px #ffcb4c;
+  border-radius: 50%;
+  animation: px-trail 1.8s linear infinite;
+}
+.santa-deer {
+  animation: px-gallop 0.82s ease-in-out infinite alternate;
+}
+.santa-deer.lead {
+  animation-delay: -0.45s;
+}
+.santa-stride {
+  animation: px-stride 0.54s ease-in-out infinite alternate;
+}
+.santa-stride.reverse {
+  animation-direction: alternate-reverse;
+}
+.santa-knee {
+  animation: px-bend 0.54s -0.2s ease-in-out infinite alternate;
+}
+.santa-head {
+  transform-origin: 115px 90px;
+  animation: px-nod 1.2s ease-in-out infinite alternate;
+}
+.santa-wave {
+  animation: px-wave 0.42s ease-in-out infinite alternate;
+}
+.santa-nose {
+  filter: drop-shadow(0 0 6px #ff3935);
+}
+.santa-drop {
+  position: absolute;
+  top: 73%;
+  width: 8%;
+  animation: px-drop 2.1s cubic-bezier(0.47, 0.05, 0.68, 0.5) both;
+}
+.santa-drop svg {
+  animation: px-tumble 1s ease-in-out infinite alternate;
+}
+.fx[data-festival='christmas'] .fx-greeting {
+  background: linear-gradient(105deg, #082d28, #10433b 52%, #082d28);
+  color: #fff3cd;
+  min-height: 48px;
+}
+.fx-greeting .santa-replay {
+  position: static;
+  display: flex;
+  width: auto;
+  height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: #b72139;
+  color: white;
+  border: 1px solid #ffb99988;
+  font-size: 12px;
+}
+.fx-greeting .santa-replay:hover {
+  background: #d92842;
+}
+@keyframes px-flight {
+  0% {
+    transform: translate(calc(-50vw - 105%), 18vh) rotate(-12deg);
+  }
+  34% {
+    transform: translate(-56%, 0) rotate(-3deg);
+  }
+  58% {
+    transform: translate(-44%, 4vh) rotate(1deg);
+  }
+  72% {
+    transform: translate(-36%, 2vh) rotate(-5deg);
+  }
+  100% {
+    transform: translate(55vw, -18vh) rotate(-14deg);
+  }
+}
+@keyframes px-bob {
+  to {
+    transform: translateY(10px);
+  }
+}
+@keyframes px-gallop {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes px-stride {
+  from {
+    transform: rotate(-53deg);
+  }
+  to {
+    transform: rotate(53deg);
+  }
+}
+@keyframes px-bend {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(42deg);
+  }
+}
+@keyframes px-nod {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes px-wave {
+  from {
+    transform: rotate(-31deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes px-trail {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-16vw, 5vh) scale(0.2);
+  }
+}
+@keyframes px-drop {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6vw, 52vh) scale(1.2);
+  }
+}
+@keyframes px-tumble {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+@media (max-width: 760px) {
+  .santa-flight {
+    width: 86vw;
+    top: 28%;
+  }
+  .fx-greeting .santa-replay {
+    font-size: 10px;
+    padding: 0 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-greeting .santa-replay {
+    display: none;
+  }
+}

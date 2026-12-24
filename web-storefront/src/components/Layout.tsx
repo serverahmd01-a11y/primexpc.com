@@ -7,6 +7,7 @@ import { fetchCategories } from '@/data/products';
 import { getImageUrl } from '@/lib/utils';
 import api from '@/lib/api';
 import type { Product } from '@/types';
+import FestivalSeason from '@/festivals/FestivalSeason';
 
 export default function Layout() {
   const { user, logout, isStaff } = useAuth();
@@ -84,6 +85,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col overflow-x-hidden max-w-full">
+      {!['/checkout','/cart','/profile','/orders'].includes(location.pathname) && <FestivalSeason />}
       <div className="border-b border-border/60 bg-black/40 text-xs">
         <div className="container mx-auto flex items-center justify-between px-4 py-2 text-muted-foreground">
           <span>Free shipping on all orders · Expert PC builds · PAN India delivery</span>
