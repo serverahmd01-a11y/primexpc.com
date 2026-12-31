@@ -10,6 +10,7 @@ import {
   updateProduct,
   deleteProduct,
   getCustomerDetail,
+  deleteCustomer,
   toggleAdvancePaid,
   toggleBalancePaid,
   settleOrder,
@@ -50,6 +51,7 @@ router.post("/missed-orders/:draftId/finalize", adminOnly, finalizeStuckDraft);
 
 router.get("/customers", adminOnly, getAllCustomers);
 router.get("/customers/:customerId", adminOnly, getCustomerDetail);
+router.delete("/customers/:customerId", adminOnly, deleteCustomer);
 router.patch("/customers/:customerId", adminOnly, updateCustomer);
 router.post("/customers", adminOnly, createCustomer);
 

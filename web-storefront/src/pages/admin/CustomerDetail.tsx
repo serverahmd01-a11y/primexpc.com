@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { adminApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -9,6 +9,8 @@ type Address = { _id?: string; label: string; fullName: string; streetAddress: s
 
 export default function AdminCustomerDetail() {
   const { customerId } = useParams<{ customerId: string }>();
+  const navigate = useNavigate();
+  const [deleting, setDeleting] = useState(false);
   const { isAdmin } = useAuth();
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
@@ -101,6 +103,21 @@ export default function AdminCustomerDetail() {
   const orders = (data.orders as Record<string, unknown>[]) || [];
   const displayAddr = editing ? addresses : ((customer.addresses as Address[]) || []);
 
+  async function handleDelete() {
+    if (deleting || !customerId || customer._id !== customerId || customer.role !== 'user') return;
+    if (!window.confirm(`Permanently delete ${customer.name} (${customer.email})?\n\nThe customer will lose account access. Orders and invoices will be kept. This cannot be undone.`)) return;
+    setDeleting(true);
+    setEditMsg(null);
+    try {
+      await adminApi.deleteCustomer(customerId);
+      navigate('/admin/customers', { replace: true });
+    } catch (err) {
+      const error = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setEditMsg({ type: 'error', text: error || 'Unable to delete customer. Refresh and try again.' });
+      setDeleting(false);
+    }
+  }
+
   const statusClass = (s: string) => {
     switch (s) { case 'delivered': return 'bg-primary/15 text-primary'; case 'shipped': return 'bg-blue-500/15 text-blue-400'; default: return 'bg-yellow-500/15 text-yellow-400'; }
   };
@@ -112,9 +129,16 @@ export default function AdminCustomerDetail() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Customers
         </Link>
         {isAdmin && !editing && (
-          <button onClick={() => { setEditing(true); setEditMsg(null); }} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-bold hover:bg-surface transition">
-            <Pencil className="h-3.5 w-3.5" /> Edit Customer
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button disabled={deleting} onClick={() => { setEditing(true); setEditMsg(null); }} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-bold hover:bg-surface transition">
+              <Pencil className="h-3.5 w-3.5" /> Edit Customer
+            </button>
+            {customer.role === 'user' && (
+              <button onClick={handleDelete} disabled={deleting} className="inline-flex items-center gap-2 rounded-lg border border-destructive/40 px-4 py-2 text-xs font-bold text-destructive transition hover:bg-destructive/10 disabled:opacity-50">
+                <Trash2 className="h-3.5 w-3.5" /> {deleting ? 'Deleting...' : 'Delete User'}
+              </button>
+            )}
+          </div>
         )}
       </div>
 

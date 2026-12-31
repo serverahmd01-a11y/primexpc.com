@@ -112,6 +112,7 @@ export const adminApi = {
   updateOrderTracking: (orderId: string, trackingUrl: string) =>
     api.patch(`/admin/orders/${orderId}/tracking`, { trackingUrl }).then((r) => r.data),
   getCustomers: () => api.get('/admin/customers').then((r) => r.data),
+  deleteCustomer: (id: string) => api.delete(`/admin/customers/${id}`),
   getCustomerDetail: (id: string) => api.get(`/admin/customers/${id}`).then((r) => r.data),
   getStats: () => api.get('/admin/stats').then((r) => r.data),
   getMissedOrders: () => api.get('/admin/missed-orders').then((r) => r.data),

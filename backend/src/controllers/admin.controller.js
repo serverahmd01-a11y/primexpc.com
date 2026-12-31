@@ -4,6 +4,7 @@ import { fileURLToPath } from "url";
 import bcrypt from "bcryptjs";
 import { Product } from "../models/product.model.js";
 import { Order } from "../models/order.model.js";
+import { Cart } from "../models/cart.model.js";
 import { User } from "../models/user.model.js";
 import { sendOrderDelivered } from "../config/email.js";
 import { generateOrderNumber } from "../utils/order.util.js";
@@ -458,6 +459,28 @@ export async function getCustomerDetail(req, res) {
     console.error("Error fetching customer detail:", error);
     res.status(500).json({ error: "Internal server error" });
   }
+}
+
+export async function deleteCustomer(req, res) {
+  const { customerId } = req.params;
+  if (!/^[a-f0-9]{24}$/i.test(customerId)) {
+    return res.status(400).json({ error: "Invalid customer ID" });
+  }
+
+  // Check the role at deletion time in case the account was promoted after the page loaded.
+  const customer = await User.findOneAndDelete({ _id: customerId, role: "user" });
+  if (!customer) {
+    return res.status(404).json({ error: "Customer not found or account is protected." });
+  }
+
+  // Keep order and invoice history. A cart cleanup failure cannot undo the deletion.
+  try {
+    await Cart.deleteMany({ user: customer._id });
+  } catch (error) {
+    logger.admin("ERROR", "Deleted customer's cart cleanup failed", { ...actor(req), customerId, error: error.message });
+  }
+  logger.admin("SUCCESS", "Customer deleted", { ...actor(req), customerId });
+  res.status(204).end();
 }
 
 export async function updateCustomer(req, res) {
