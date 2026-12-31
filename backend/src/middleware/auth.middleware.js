@@ -4,6 +4,13 @@ import { ENV } from "../config/env.js";
 
 const JWT_OPTIONS = { algorithms: ["HS256"] };
 
+async function sessionUser(decoded) {
+  return User.findOne({
+    _id: decoded.userId,
+    sessionVersion: decoded.sessionVersion || { $in: [0, null] },
+  }).select("+sessionVersion");
+}
+
 export const protectRoute = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -14,9 +21,9 @@ export const protectRoute = async (req, res, next) => {
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, ENV.JWT_SECRET, JWT_OPTIONS);
 
-    const user = await User.findById(decoded.userId);
+    const user = await sessionUser(decoded);
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(401).json({ message: "Session expired" });
     }
 
     req.user = user;
@@ -33,7 +40,7 @@ export const optionalAuth = async (req, res, next) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const token = authHeader.split(" ")[1];
       const decoded = jwt.verify(token, ENV.JWT_SECRET, JWT_OPTIONS);
-      const user = await User.findById(decoded.userId);
+      const user = await sessionUser(decoded);
       if (user) {
         req.user = user;
       }
@@ -90,7 +97,7 @@ export const refreshAuth = async (req, res, next) => {
       if (!decoded.exp || Date.now() - expMs > 30 * 24 * 60 * 60 * 1000) {
         return res.status(401).json({ message: "Unauthorized - session too old, please login again" });
       }
-      const user = await User.findById(decoded.userId);
+      const user = await sessionUser(decoded);
       if (user) {
         req.user = user;
       }

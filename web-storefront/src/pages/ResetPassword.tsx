@@ -1,12 +1,11 @@
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import { authApi } from '@/lib/api';
 
-export default function ResetPassword() {
+export default function ResetPassword({ recovery, onBack }: { recovery?: { email: string; token: string }; onBack?: () => void }) {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const token = searchParams.get('token') || '';
-  const email = searchParams.get('email') || '';
+  const token = recovery?.token || searchParams.get('token') || '';
+  const email = recovery?.email || searchParams.get('email') || '';
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,7 +18,7 @@ export default function ResetPassword() {
         <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center">
           <h1 className="font-display text-2xl font-black text-destructive">Invalid Link</h1>
           <p className="mt-2 text-sm text-muted-foreground">This password reset link is missing required information. Please request a new one.</p>
-          <Link to="/auth" className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-bold uppercase tracking-wider text-primary-foreground">Back to Login</Link>
+          <Link to="/auth" onClick={onBack} className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-bold uppercase tracking-wider text-primary-foreground">Back to Login</Link>
         </div>
       </div>
     );
@@ -50,7 +49,7 @@ export default function ResetPassword() {
           </div>
           <h1 className="mt-4 font-display text-2xl font-black">Password Reset</h1>
           <p className="mt-2 text-sm text-muted-foreground">Your password has been reset successfully. You can now sign in with your new password.</p>
-          <Link to="/auth" className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-[var(--shadow-glow)]">Sign In</Link>
+          <Link to="/auth" onClick={onBack} className="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-[var(--shadow-glow)]">Sign In</Link>
         </div>
       </div>
     );
@@ -59,18 +58,18 @@ export default function ResetPassword() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
-        <Link to="/auth" className="text-xs uppercase tracking-widest text-primary">← Back to Login</Link>
+        <Link to="/auth" onClick={onBack} className="text-xs uppercase tracking-widest text-primary">← Back to Login</Link>
         <h1 className="mt-4 font-display text-3xl font-black">New Password</h1>
         <p className="mt-1 text-sm text-muted-foreground">Enter your new password for <span className="font-semibold text-foreground">{email}</span></p>
 
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">New Password</label>
-            <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" className="mt-1 h-11 w-full rounded-md border border-border bg-input px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
+            <input type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" className="mt-1 h-11 w-full rounded-md border border-border bg-input px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
           </div>
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Confirm Password</label>
-            <input type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter your password" className="mt-1 h-11 w-full rounded-md border border-border bg-input px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
+            <input type="password" autoComplete="new-password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter your password" className="mt-1 h-11 w-full rounded-md border border-border bg-input px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
           </div>
           {error && <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive">{error}</div>}
           <button type="submit" disabled={busy} className="w-full rounded-full bg-primary px-6 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-[var(--shadow-glow)] transition hover:brightness-110 disabled:opacity-50">

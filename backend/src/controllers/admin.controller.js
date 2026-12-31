@@ -511,6 +511,12 @@ export async function updateCustomer(req, res) {
       }));
     }
 
+    if (["password", "role", "email"].some(field => customer.isModified(field))) {
+      customer.recovery = null;
+      customer.resetToken = null;
+      customer.resetTokenExpiry = null;
+      customer.$inc("sessionVersion", 1);
+    }
     await customer.save();
 
     res.status(200).json({

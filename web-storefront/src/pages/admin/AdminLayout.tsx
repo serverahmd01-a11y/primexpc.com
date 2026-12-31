@@ -1,7 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import {
-  LayoutDashboard, Package, ClipboardList, Users, LogOut, ShoppingBag, Settings, Percent, Tag,
+  KeyRound, LayoutDashboard, Package, ClipboardList, Users, LogOut, ShoppingBag, Settings, Percent, Tag,
   Menu, X, FileText, Coins, PackagePlus, FileSpreadsheet, ScrollText, HelpCircle, Boxes,
   BarChart3, ChevronDown, ImageUp, Sparkles,
 } from 'lucide-react';
@@ -29,7 +29,10 @@ const GROUPS: NavGroup[] = [
   },
   {
     label: 'Customers', icon: Users,
-    items: [{ path: '/admin/customers', label: 'Customers', icon: Users }],
+    items: [
+      { path: '/admin/customers', label: 'Customers', icon: Users },
+      { path: '/admin/password-requests', label: 'Password Requests', icon: KeyRound },
+    ],
   },
   {
     label: 'Sell', icon: Coins,

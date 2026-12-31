@@ -20,8 +20,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["user", "admin", "ca", "shipping"], default: "user" },
     addresses: [addressSchema],
     wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
-    resetToken: { type: String, default: null },
-    resetTokenExpiry: { type: Date, default: null },
+    resetToken: { type: String, select: false },
+    sessionVersion: { type: Number, default: 0, select: false },
+    recovery: { type: new mongoose.Schema({
+      requestedAt: Date, expiresAt: Date, codeHash: String, attempts: Number,
+    }), select: false },
+    resetTokenExpiry: { type: Date, select: false },
   },
   { timestamps: true }
 );
@@ -29,6 +33,10 @@ const userSchema = new mongoose.Schema(
 userSchema.methods.toSafeObject = function () {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.recovery;
+  delete obj.sessionVersion;
+  delete obj.resetToken;
+  delete obj.resetTokenExpiry;
   return obj;
 };
 

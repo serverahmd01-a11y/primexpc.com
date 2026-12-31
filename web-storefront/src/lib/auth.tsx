@@ -15,7 +15,7 @@ type AuthCtx = {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<string | undefined>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   isAdmin: boolean;
@@ -125,12 +125,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await authApi.login({ email, password });
+    if (data.resetToken) return data.resetToken as string;
     localStorage.setItem('primex_token', data.token);
     localStorage.setItem('primex_user', JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
     gaLogin();
     await mergeGuestCartToServer(data.token);
+    return undefined;
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string) => {

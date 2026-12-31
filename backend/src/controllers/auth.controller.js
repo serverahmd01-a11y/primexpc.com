@@ -7,8 +7,10 @@ import { sendEmail } from "../config/email.js";
 import { dispatchNotification } from "../config/notify.js";
 import { logger } from "../utils/logger.js";
 
-function generateToken(userId, role) {
-  return jwt.sign({ userId, role }, ENV.JWT_SECRET, { expiresIn: "7d" });
+import { requestCode, verifyCode } from "./recovery.controller.js";
+
+function generateToken(userId, role, sessionVersion = 0) {
+  return jwt.sign({ userId, role, sessionVersion }, ENV.JWT_SECRET, { expiresIn: "7d" });
 }
 
 function reqIp(req) {
@@ -71,7 +73,7 @@ export async function register(req, res) {
       throw err;
     }
 
-    const token = generateToken(user._id, user.role);
+    const token = generateToken(user._id, user.role, user.sessionVersion);
 
     logger.auth("SUCCESS", "New user registered", { userId: user._id.toString(), email: safeEmail, role, ip: reqIp(req) });
     dispatchNotification("new_user", {
@@ -105,7 +107,11 @@ export async function login(req, res) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    const user = await User.findOne({ email: safeEmail });
+    if (typeof password === "string" && /^\d{4}$/.test(password)) {
+      return await verifyCode(safeEmail, password, res);
+    }
+
+    const user = await User.findOne({ email: safeEmail }).select("+sessionVersion");
     if (!user) {
       logger.auth("WARN", "Login failed - unknown email", { email: safeEmail, ip: reqIp(req) });
       return res.status(401).json({ message: "Invalid email or password" });
@@ -117,7 +123,7 @@ export async function login(req, res) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    const token = generateToken(user._id, user.role);
+    const token = generateToken(user._id, user.role, user.sessionVersion);
 
     logger.auth("SUCCESS", "User logged in", { userId: user._id.toString(), email: safeEmail, role: user.role, ip: reqIp(req) });
 
@@ -141,7 +147,7 @@ export async function getMe(req, res) {
 
 export async function refresh(req, res) {
   try {
-    const token = generateToken(req.user._id, req.user.role);
+    const token = generateToken(req.user._id, req.user.role, req.user.sessionVersion);
     res.status(200).json({
       user: req.user.toSafeObject(),
       token,
@@ -154,14 +160,16 @@ export async function refresh(req, res) {
 export async function forgotPassword(req, res) {
   try {
     const { email } = req.body;
-    if (!email) {
+    if (typeof email !== "string" || !email.trim()) {
       return res.status(400).json({ message: "Email is required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (!user) {
-      logger.auth("WARN", "Password reset requested for unknown email", { email, ip: reqIp(req) });
-      return res.status(200).json({ message: "If that email exists, a reset link has been sent" });
+    const address = email.toLowerCase().trim();
+    const message = "If this email is registered, your request has been submitted. Customers can enter the 4-digit code from the admin in the password field. Staff should check their email.";
+    const user = await User.findOne({ email: address });
+    if (!user || user.role === "user") {
+      await requestCode(address);
+      return res.json({ message });
     }
 
     logger.auth("INFO", "Password reset link sent", { userId: user._id.toString(), email: user.email, ip: reqIp(req) });
@@ -191,7 +199,7 @@ export async function forgotPassword(req, res) {
       `,
     });
 
-    res.status(200).json({ message: "If that email exists, a reset link has been sent" });
+    res.json({ message });
   } catch (error) {
     console.error("Forgot password error:", error);
     res.status(500).json({ message: "Internal server error" });
@@ -201,7 +209,7 @@ export async function forgotPassword(req, res) {
 export async function resetPassword(req, res) {
   try {
     const { token, email, password } = req.body;
-    if (!token || !email || !password) {
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token) || typeof email !== "string" || typeof password !== "string") {
       return res.status(400).json({ message: "Token, email, and new password are required" });
     }
 
@@ -213,7 +221,7 @@ export async function resetPassword(req, res) {
       email: email.toLowerCase().trim(),
       resetToken: { $ne: null },
       resetTokenExpiry: { $gt: new Date() },
-    });
+    }).select("+resetToken");
 
     if (!user) {
       return res.status(400).json({ message: "Invalid or expired reset token" });
@@ -224,10 +232,17 @@ export async function resetPassword(req, res) {
       return res.status(400).json({ message: "Invalid or expired reset token" });
     }
 
-    user.password = await bcrypt.hash(password, 10);
-    user.resetToken = null;
-    user.resetTokenExpiry = null;
-    await user.save();
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const result = await User.updateOne({
+      _id: user._id, resetToken: user.resetToken, resetTokenExpiry: { $gt: new Date() },
+    }, {
+      $set: { password: hashedPassword },
+      $unset: { resetToken: 1, resetTokenExpiry: 1, recovery: 1 },
+      $inc: { sessionVersion: 1 },
+    });
+    if (!result.modifiedCount) {
+      return res.status(400).json({ message: "Invalid or expired reset token" });
+    }
 
     logger.auth("SUCCESS", "Password reset completed", { userId: user._id.toString(), email: user.email, ip: reqIp(req) });
 

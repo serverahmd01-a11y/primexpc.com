@@ -216,14 +216,14 @@ export default function AdminHelp() {
           problem="Forgot password"
           solution={
             <span>
-              Users can use the <b>"Forgot your password?"</b> link on the login page. They receive an email with a reset link.
-              Admins can also reset any user's password from <Link to="/admin/customers" className="text-primary font-bold hover:underline">Customer Detail → Edit →</Link> set a new password.
+              Open <Link to="/admin/password-requests" className="text-primary font-bold hover:underline">Password Requests</Link>, verify the customer and give them the 4-digit code privately.
+              They enter it instead of their password at sign-in, then choose a new password. Staff still receive a reset link by email.
             </span>
           }
         />
         <ProblemBlock
-          problem="Email not sending (order confirmation, reset password)"
-          solution="SMTP settings must be configured in Settings page. Go to Settings → fill SMTP Host, Port, Username, Password. Test by placing a test order or using forgot password."
+          problem="Email not sending (order confirmation, staff password reset)"
+          solution="SMTP settings must be configured in Settings page. Go to Settings → fill SMTP Host, Port, Username, Password. Test by placing a test order or using staff password recovery."
         />
         <ProblemBlock
           problem="Razorpay payment not working"

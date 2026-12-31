@@ -87,13 +87,17 @@ export const authLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
-export const passwordResetLimiter = rateLimit({
+const createResetLimiter = () => rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: "Too many password reset requests, please try again later." },
 });
+
+// Requesting a code must not exhaust the quota for submitting a new password.
+export const passwordResetLimiter = createResetLimiter();
+export const passwordSubmitLimiter = createResetLimiter();
 
 export const strictLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
