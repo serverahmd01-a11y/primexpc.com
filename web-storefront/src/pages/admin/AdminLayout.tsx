@@ -31,6 +31,7 @@ const GROUPS: NavGroup[] = [
     label: 'Customers', icon: Users,
     items: [
       { path: '/admin/customers', label: 'Customers', icon: Users },
+      { path: '/admin/account-history', label: 'Account History', icon: ScrollText },
       { path: '/admin/password-requests', label: 'Password Requests', icon: KeyRound },
     ],
   },

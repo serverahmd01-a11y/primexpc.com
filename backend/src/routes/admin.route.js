@@ -1,3 +1,5 @@
+import { getAccountEvents, setSuspension } from "../controllers/account.controller.js";
+import { recordEvent } from "../models/account-event.model.js";
 import { Router } from "express";
 import {
   createProduct,
@@ -49,6 +51,8 @@ router.post("/missed-orders", adminOnly, createMissedOrder);
 router.get("/missed-orders/stuck-drafts", adminOnly, getStuckDrafts);
 router.post("/missed-orders/:draftId/finalize", adminOnly, finalizeStuckDraft);
 
+router.get("/account-events", adminOnly, getAccountEvents);
+router.patch("/customers/:customerId/suspension", adminOnly, setSuspension);
 router.get("/customers", adminOnly, getAllCustomers);
 router.get("/customers/:customerId", adminOnly, getCustomerDetail);
 router.delete("/customers/:customerId", adminOnly, deleteCustomer);
@@ -76,7 +80,9 @@ router.patch("/users/:userId/role", adminOnly, async (req, res) => {
         return res.status(400).json({ error: "Cannot demote the last admin" });
       }
     }
-    const user = await User.findByIdAndUpdate(userId, { role }, { new: true });
+    const user = await User.findOneAndUpdate({ _id: userId, suspended: { $ne: true } }, { role }, { new: true });
+    if (!user) return res.status(409).json({ error: "Reactivate the customer before changing their role." });
+    if (target.role !== role) await recordEvent(user, "Role changed", req.user, target.role + " to " + role);
     res.json({ message: "Role updated", user: user.toSafeObject() });
   } catch (e) {
     res.status(500).json({ error: e.message });

@@ -1,3 +1,4 @@
+import AccountHistory, { AccountAccess, type Stats } from './AccountHistory';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { adminApi } from '@/lib/api';
@@ -130,7 +131,7 @@ export default function AdminCustomerDetail() {
         </Link>
         {isAdmin && !editing && (
           <div className="flex flex-wrap gap-2">
-            <button disabled={deleting} onClick={() => { setEditing(true); setEditMsg(null); }} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-bold hover:bg-surface transition">
+            <button disabled={deleting || !!customer.suspended} onClick={() => { setEditing(true); setEditMsg(null); }} className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-bold hover:bg-surface transition">
               <Pencil className="h-3.5 w-3.5" /> Edit Customer
             </button>
             {customer.role === 'user' && (
@@ -141,6 +142,15 @@ export default function AdminCustomerDetail() {
           </div>
         )}
       </div>
+
+      {isAdmin && !editing && customer.role === 'user' && customerId && customer._id === customerId && (
+        <AccountAccess key={customerId} id={customerId} email={String(customer.email)}
+          suspended={!!customer.suspended} stats={data.stats as Stats}
+          onChange={suspended => {
+            setData({ ...data, customer: { ...customer, suspended } });
+            setEditMsg({ type: 'success', text: suspended ? 'Account suspended' : 'Account reactivated' });
+          }} />
+      )}
 
       {editMsg && (
         <div className={`rounded-lg border px-4 py-3 text-sm font-bold ${editMsg.type === 'success' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-destructive/40 bg-destructive/10 text-destructive'}`}>
@@ -287,6 +297,7 @@ export default function AdminCustomerDetail() {
           )}
         </div>
       </div>
+      {isAdmin && customerId && <AccountHistory key={customerId + String(customer.suspended) + String(customer.updatedAt)} customerId={customerId} />}
     </div>
   );
 }

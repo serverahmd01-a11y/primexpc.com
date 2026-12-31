@@ -1,3 +1,4 @@
+import { ResetCounts, type Stats } from './AccountHistory';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminApi } from '@/lib/api';
@@ -16,6 +17,7 @@ export default function AdminCustomers() {
   const { isAdmin, user } = useAuth();
   const [customers, setCustomers] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
+  const [suspendedOnly, setSuspendedOnly] = useState(false);
   const [search, setSearch] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [newUser, setNewUser] = useState({ name: '', email: '', password: '', role: 'user' });
@@ -62,17 +64,18 @@ export default function AdminCustomers() {
   };
 
   const searchQ = search.trim().toLowerCase();
+  const matching = suspendedOnly ? customers.filter(c => c.suspended) : customers;
   const filteredAll = sortNewestFirst(searchQ
-    ? customers.filter((c) => {
+    ? matching.filter((c) => {
         const addr = (c.addresses as Record<string, string>[]) || [];
         const phones = addr.map((a) => String(a.phoneNumber || '')).join(' ');
         const hay = `${String(c.name || '')} ${String(c.email || '')} ${phones}`.toLowerCase();
         return hay.includes(searchQ);
       })
-    : customers);
+    : matching);
   const filtered = paginate(filteredAll, page, perPage);
 
-  useEffect(() => { setPage(1); }, [search]);
+  useEffect(() => { setPage(1); }, [search, suspendedOnly]);
 
   const roleColor = (role: string) => ROLES.find((r) => r.value === role)?.color || 'bg-surface text-muted-foreground';
 
@@ -80,6 +83,7 @@ export default function AdminCustomers() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-muted-foreground">{filteredAll.length} of {customers.length} customer(s)</div>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={suspendedOnly} onChange={e => setSuspendedOnly(e.target.checked)} /> Suspended only</label>
         <div className="flex items-center gap-2">
           {isAdmin && (
             <button onClick={() => { setShowCreate(true); setCreateMsg(null); }} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:brightness-110">
@@ -123,6 +127,7 @@ export default function AdminCustomers() {
               <tr className="border-b border-border bg-surface/40 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <th className="px-5 py-3">Customer</th>
                 <th className="px-5 py-3">Email</th>
+                <th className="px-5 py-3">Password resets</th>
                 <th className="px-5 py-3">Role</th>
                 <th className="px-5 py-3">Addresses</th>
                 <th className="px-5 py-3">Joined</th>
@@ -139,10 +144,13 @@ export default function AdminCustomers() {
                       <Link to={`/admin/customers/${String(c._id)}`} className="font-semibold text-primary hover:underline">{String(c.name)}</Link>
                     </div>
                   </td>
-                  <td className="px-5 py-3">{String(c.email)}</td>
+                  <td className="px-5 py-3">{String(c.email)}
+                    {c.suspended === true && <div className="text-xs font-bold text-destructive">Suspended</div>}
+                  </td>
+                  <td className="px-5 py-3"><ResetCounts stats={c.stats as Stats} /></td>
                   <td className="px-5 py-3">
                     {isAdmin ? (
-                      <select
+                      <select disabled={!!c.suspended}
                         value={String(c.role || 'user')}
                         onChange={(e) => handleRoleChange(String(c._id), e.target.value)}
                         className="h-8 rounded border border-border bg-input px-2 text-xs font-bold text-foreground outline-none focus:border-primary"

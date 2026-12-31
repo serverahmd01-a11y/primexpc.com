@@ -169,6 +169,18 @@ export default function AdminHelp() {
           link="/admin/customers"
           linkLabel="Go to Customers →"
         />
+        <StepBlock
+          num={5}
+          title="Review account activity"
+          desc="Requests include repeat submissions. Completed resets and direct admin password changes are counted separately. Search Account History by exact email, including deleted accounts."
+          link="/admin/account-history"
+          linkLabel="Open Account History →"
+        />
+        <StepBlock
+          num={6}
+          title="Suspend or reactivate a customer"
+          desc="Check the customer's history first. Anyone can submit their email. Open the customer, choose Suspend User or Reactivate User, enter a reason and confirm. Suspension ends sessions and blocks sign-in and password recovery."
+        />
         <div className="mt-4 rounded-lg border border-blue-500/30 bg-blue-500/5 p-4">
           <div className="flex items-start gap-3">
             <ShieldCheck className="h-5 w-5 shrink-0 text-blue-400 mt-0.5" />

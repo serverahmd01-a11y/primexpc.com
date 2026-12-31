@@ -1,3 +1,4 @@
+import { recordEvent } from "../models/account-event.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
@@ -75,6 +76,7 @@ export async function register(req, res) {
 
     const token = generateToken(user._id, user.role, user.sessionVersion);
 
+    await recordEvent(user, "Registered");
     logger.auth("SUCCESS", "New user registered", { userId: user._id.toString(), email: safeEmail, role, ip: reqIp(req) });
     dispatchNotification("new_user", {
       title: "👤 New Customer Registered",
@@ -119,12 +121,17 @@ export async function login(req, res) {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      await recordEvent(user, "Login failed");
       logger.auth("WARN", "Login failed - wrong password", { email: safeEmail, userId: user._id.toString(), ip: reqIp(req) });
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
+    if (user.suspended) {
+      await recordEvent(user, "Login blocked");
+      return res.status(403).json({ message: "Your account is suspended. Please contact support." });
+    }
     const token = generateToken(user._id, user.role, user.sessionVersion);
-
+    await recordEvent(user, "Signed in");
     logger.auth("SUCCESS", "User logged in", { userId: user._id.toString(), email: safeEmail, role: user.role, ip: reqIp(req) });
 
     res.status(200).json({
@@ -168,7 +175,12 @@ export async function forgotPassword(req, res) {
     const message = "If this email is registered, your request has been submitted. Customers can enter the 4-digit code from the admin in the password field. Staff should check their email.";
     const user = await User.findOne({ email: address });
     if (!user || user.role === "user") {
-      await requestCode(address);
+      if (user?.suspended) {
+        await recordEvent(user, "Reset blocked", null, "Account suspended");
+      } else if (user) {
+        const created = await requestCode(address);
+        await recordEvent(user, "Reset requested", null, created ? "New request" : "Repeat request");
+      }
       return res.json({ message });
     }
 
@@ -177,6 +189,7 @@ export async function forgotPassword(req, res) {
     const plainToken = crypto.randomBytes(32).toString("hex");
     const hashedToken = await bcrypt.hash(plainToken, 10);
 
+    await recordEvent(user, "Reset requested", null, "Staff email link");
     user.resetToken = hashedToken;
     user.resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000);
     await user.save();
@@ -219,7 +232,7 @@ export async function resetPassword(req, res) {
 
     const user = await User.findOne({
       email: email.toLowerCase().trim(),
-      resetToken: { $ne: null },
+      suspended: { $ne: true }, resetToken: { $ne: null },
       resetTokenExpiry: { $gt: new Date() },
     }).select("+resetToken");
 
@@ -229,12 +242,13 @@ export async function resetPassword(req, res) {
 
     const isMatch = await bcrypt.compare(token, user.resetToken);
     if (!isMatch) {
+      await recordEvent(user, "Reset verification failed");
       return res.status(400).json({ message: "Invalid or expired reset token" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const result = await User.updateOne({
-      _id: user._id, resetToken: user.resetToken, resetTokenExpiry: { $gt: new Date() },
+      _id: user._id, suspended: { $ne: true }, resetToken: user.resetToken, resetTokenExpiry: { $gt: new Date() },
     }, {
       $set: { password: hashedPassword },
       $unset: { resetToken: 1, resetTokenExpiry: 1, recovery: 1 },
@@ -244,6 +258,7 @@ export async function resetPassword(req, res) {
       return res.status(400).json({ message: "Invalid or expired reset token" });
     }
 
+    await recordEvent(user, "Password reset");
     logger.auth("SUCCESS", "Password reset completed", { userId: user._id.toString(), email: user.email, ip: reqIp(req) });
 
     res.status(200).json({ message: "Password reset successfully. You can now login." });

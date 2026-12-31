@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
     addresses: [addressSchema],
     wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
     resetToken: { type: String, select: false },
+    suspended: { type: Boolean, default: false },
     sessionVersion: { type: Number, default: 0, select: false },
     recovery: { type: new mongoose.Schema({
       requestedAt: Date, expiresAt: Date, codeHash: String, attempts: Number,

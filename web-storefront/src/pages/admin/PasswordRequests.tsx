@@ -1,8 +1,12 @@
+import { Link } from 'react-router-dom';
+import { ResetCounts, type Stats } from './AccountHistory';
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 
 type RequestRow = {
   id: string;
+  customerId: string;
+  stats?: Stats;
   name: string;
   email: string;
   requestedAt: string;
@@ -74,7 +78,8 @@ export default function PasswordRequests() {
       {rows.map(row => (
         <div key={row.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="min-w-0 break-all">
-            <h2 className="font-bold">{row.name}</h2>
+            <Link className="font-bold text-primary hover:underline" to={'/admin/customers/' + row.customerId}>{row.name}</Link>
+            <ResetCounts stats={row.stats} />
             <p className="text-sm">{row.email}</p>
             <p className="mt-1 text-xs text-muted-foreground">Requested {new Date(row.requestedAt).toLocaleString()}</p>
           </div>

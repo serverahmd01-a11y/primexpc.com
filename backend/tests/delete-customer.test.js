@@ -17,6 +17,7 @@ test("only admins can delete customer accounts, preserving order records", {
   const dbName = "delete_customer_" + randomUUID().replaceAll("-", "");
   await mongoose.connect("mongodb://127.0.0.1:" + Number(process.env.TEST_MONGO_PORT) + "/" + dbName);
   const app = express();
+  app.use(express.json());
   app.use("/admin", admin);
   app.use("/auth", auth);
   const server = app.listen(0, "127.0.0.1");
@@ -46,6 +47,22 @@ test("only admins can delete customer accounts, preserving order records", {
   assert.equal(await remove(staff, customer), 403);
   assert.equal(await remove(owner, owner), 404);
   assert.equal(await remove(owner, staff), 404);
+  await User.updateOne({ _id: user }, { $set: { recovery: { requestedAt: new Date(), attempts: 0, expiresAt: new Date(Date.now() + 60_000) } } });
+  async function suspend(target) {
+    const result = await fetch(url + "/admin/customers/" + target.id + "/suspension", {
+      method: "PATCH", headers: { ...headers(owner), "Content-Type": "application/json" },
+      body: JSON.stringify({ suspended: true, reason: "Test" }),
+    });
+    return result.status;
+  }
+  assert.equal(await suspend(owner), 409);
+  assert.equal(await suspend(staff), 409);
+  assert.equal(await suspend(customer), 200);
+  assert.equal(await User.countDocuments({ _id: user, recovery: { $ne: null } }), 0);
+  await fetch(url + "/auth/forgot-password", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: customer.email }),
+  });
+  assert.equal(await User.countDocuments({ _id: user, recovery: { $ne: null } }), 0);
   assert.equal(await remove(owner, customer), 204);
   assert.equal(await remove(owner, customer), 404);
   assert.equal(await User.countDocuments(), 2);
@@ -53,4 +70,6 @@ test("only admins can delete customer accounts, preserving order records", {
   assert.deepEqual(await Order.collection.findOne({ user }), order);
   const me = await fetch(url + "/auth/me", { headers: headers(customer) });
   assert.equal(me.status, 401);
+  const history = await fetch(url + "/admin/account-events?email=" + customer.email, { headers: headers(owner) });
+  assert.deepEqual((await history.json()).events.map(e => e.action), ["Account deleted", "Reset blocked", "Suspended"]);
 });

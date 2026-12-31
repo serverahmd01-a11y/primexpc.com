@@ -21,6 +21,7 @@ import AdminOrders from '@/pages/admin/Orders';
 import AdminInvoices from '@/pages/admin/Invoices';
 import AdminOrderDetail from '@/pages/admin/OrderDetail';
 import AdminMissedOrders from '@/pages/admin/MissedOrders';
+import AccountHistory from '@/pages/admin/AccountHistory';
 import PasswordRequests from '@/pages/admin/PasswordRequests';
 import AdminCustomers from '@/pages/admin/Customers';
 import AdminCustomerDetail from '@/pages/admin/CustomerDetail';
@@ -92,6 +93,7 @@ function AppRoutes() {
         <Route path="invoices" element={<AdminInvoices />} />
         <Route path="orders/:orderId" element={<AdminOrderDetail />} />
         <Route path="missed-orders" element={<AdminOnly><AdminMissedOrders /></AdminOnly>} />
+        <Route path="account-history" element={<AdminOnly><AccountHistory /></AdminOnly>} />
         <Route path="password-requests" element={<AdminOnly><PasswordRequests /></AdminOnly>} />
         <Route path="customers" element={<AdminOnly><AdminCustomers /></AdminOnly>} />
         <Route path="customers/:customerId" element={<AdminOnly><AdminCustomerDetail /></AdminOnly>} />

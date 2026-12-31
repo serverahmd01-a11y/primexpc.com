@@ -1,3 +1,4 @@
+import { recordEvent, resetStats } from "../models/account-event.model.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -375,7 +376,8 @@ export async function updateOrderTracking(req, res) {
 export async function getAllCustomers(_, res) {
   try {
     const customers = await User.find().select("-password").sort({ createdAt: -1 });
-    res.status(200).json({ customers });
+    const stats = await resetStats(customers.map(c => c._id));
+    res.status(200).json({ customers: customers.map(c => ({ ...c.toSafeObject(), stats: stats.get(c.id) })) });
   } catch (error) {
     console.error("Error fetching customers:", error);
     res.status(500).json({ error: "Internal server error" });
@@ -453,6 +455,7 @@ export async function getCustomerDetail(req, res) {
 
     res.status(200).json({
       customer: customer.toSafeObject(),
+      stats: (await resetStats([customer._id])).get(customer.id),
       orders,
     });
   } catch (error) {
@@ -473,6 +476,7 @@ export async function deleteCustomer(req, res) {
     return res.status(404).json({ error: "Customer not found or account is protected." });
   }
 
+  await recordEvent(customer, "Account deleted", req.user);
   // Keep order and invoice history. A cart cleanup failure cannot undo the deletion.
   try {
     await Cart.deleteMany({ user: customer._id });
@@ -491,6 +495,8 @@ export async function updateCustomer(req, res) {
     const customer = await User.findById(customerId);
     if (!customer) return res.status(404).json({ error: "Customer not found" });
 
+    if (customer.suspended) return res.status(409).json({ error: "Reactivate this customer before editing." });
+    const previousRole = customer.role;
     if (name !== undefined) {
       const safeName = String(name).replace(/[<>"'&]/g, "").trim();
       if (safeName.length < 2 || safeName.length > 50) {
@@ -540,7 +546,12 @@ export async function updateCustomer(req, res) {
       customer.resetTokenExpiry = null;
       customer.$inc("sessionVersion", 1);
     }
+    const changedPassword = customer.isModified("password");
+    customer.$where = { suspended: { $ne: true } };
     await customer.save();
+    if (changedPassword) await recordEvent(customer, "Admin changed password", req.user);
+    if (previousRole !== customer.role) await recordEvent(customer, "Role changed", req.user, previousRole + " to " + customer.role);
+    if (!changedPassword && previousRole === customer.role) await recordEvent(customer, "Account edited", req.user);
 
     res.status(200).json({
       message: "Customer updated",
@@ -586,6 +597,7 @@ export async function createCustomer(req, res) {
       })) : [],
     });
 
+    await recordEvent(user, "Account created", req.user);
     res.status(201).json({ message: "Customer created", customer: user.toSafeObject() });
     logger.admin("SUCCESS", "Customer created", { ...actor(req), userId: user._id.toString(), email: safeEmail, role: user.role });
   } catch (error) {

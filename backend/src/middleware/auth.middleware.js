@@ -6,7 +6,7 @@ const JWT_OPTIONS = { algorithms: ["HS256"] };
 
 async function sessionUser(decoded) {
   return User.findOne({
-    _id: decoded.userId,
+    _id: decoded.userId, suspended: { $ne: true },
     sessionVersion: decoded.sessionVersion || { $in: [0, null] },
   }).select("+sessionVersion");
 }
